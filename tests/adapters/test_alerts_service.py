@@ -508,10 +508,10 @@ def test_unsent_alerts_do_not_count_as_history(fx: Fx) -> None:
 
 def test_a_weekday_fallback_is_noted(fx: Fx) -> None:
     sink = Sink()
-    dec = date(2026, 12, 30)
+    dec = date(2027, 12, 30)
     old = Fired("big_move", fx.ids["AAA"], "AAA", "IN", dec, "HOLD", "closed +8.00%", "x")
-    go(fx, [old], sink, FRI_EVENING.replace(year=2026, month=12, day=30))
-    jan = date(2027, 1, 12)
+    go(fx, [old], sink, FRI_EVENING.replace(year=2027, month=12, day=30))
+    jan = date(2028, 1, 12)
     new = Fired("big_move", fx.ids["AAA"], "AAA", "IN", jan, "HOLD", "closed +8.00%", "x")
-    go(fx, [new], sink, FRI_EVENING.replace(year=2027, month=1, day=12))
+    go(fx, [new], sink, FRI_EVENING.replace(year=2028, month=1, day=12))
     assert stored(fx)[-1].payload["note"] == "weekday fallback" and stored(fx)[-1].delivered == 1

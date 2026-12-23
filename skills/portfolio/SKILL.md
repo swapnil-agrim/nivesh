@@ -30,11 +30,14 @@ preset yet: ask the user to copy their rows into the layout of
 
 `xray` lists each holding by `ref`. Name it to other commands as its ISIN, `'NSE:SYMBOL'` or `'US:SYMBOL'`
 (a `SYMBOL:NSE` ref is rejected as written). For each one fetch prices (two years), then fundamentals. The
-first price fetch can take several minutes: run it in the background. NSE holidays ship only up to 2026;
+first price fetch can take several minutes: run it in the background. NSE holidays ship only up to 2027;
 never write holiday dates from memory.
 
     nivesh market prices 'NSE:SYMBOL' --start YYYY-MM-DD --end YYYY-MM-DD
     nivesh market fundamentals 'NSE:SYMBOL'
+
+If a fetch says the statements are from Yahoo Finance, say so for that holding: lower quality, annual
+only, promoter pledge not checked.
 
 Fundamentals cost 6 Tapetide calls per company. If more than 10 companies need them, say the total and
 ask first.

@@ -219,7 +219,7 @@ def test_market_prices_start_after_end_exits_1(cli_env: Env, prices: Feed) -> No
 def test_market_prices_missing_nse_holiday_year_exits_1_with_config_hint(
     cli_env: Env, prices: Feed
 ) -> None:
-    r = prices_cmd(cli_env[0], "RELIANCE", "--start", "2027-01-04", "--end", "2027-01-05")
+    r = prices_cmd(cli_env[0], "RELIANCE", "--start", "2028-01-04", "--end", "2028-01-05")
     assert r.exit_code == 1 and "market.nse_holidays" in r.output
 
 

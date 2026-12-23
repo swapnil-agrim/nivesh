@@ -161,6 +161,7 @@ MARKET_SERVERS = ("market", "fundamentals", "filings", "news", "macro")
 MARKET_ADAPTERS = {
     "MasterSources", "IndiaPrices", "UsPrices", "Edgar", "IndiaFundamentals", "MacroFetch",
     "Estimates", "Feeds", "TapetideFundamentals", "UpstoxFundamentals",
+    "YahooFundamentals",
 }  # fmt: skip
 
 

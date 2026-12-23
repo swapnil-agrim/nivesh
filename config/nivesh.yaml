@@ -59,7 +59,7 @@ market:
     dii_net: {source: nse_flows, id: dii}
   feeds:
     - {name: example-news, url: "https://example.invalid/feed.xml", kind: rss}
-  # NSE holidays are gazette-announced, not computable. Shipped 2024-2026 (weekday closures
+  # NSE holidays are gazette-announced, not computable. Shipped 2024-2027 (weekday closures
   # only), also built in and united per year with this list; extend yearly from the NSE circular.
   # A year with no entry anywhere still fails loudly (CalendarUnknown).
   nse_holidays:
@@ -71,6 +71,8 @@ market:
     2026: [2026-01-15, 2026-01-26, 2026-03-03, 2026-03-26, 2026-03-31, 2026-04-03, 2026-04-14,
            2026-05-01, 2026-05-28, 2026-06-26, 2026-09-14, 2026-10-02, 2026-10-20, 2026-11-10,
            2026-11-24, 2026-12-25]
+    2027: [2027-01-26, 2027-03-10, 2027-03-22, 2027-03-26, 2027-04-14, 2027-04-15, 2027-04-19,
+           2027-05-17, 2027-06-16, 2027-10-29]
 
 # Fundamentals providers (ADR-0016), example only and equal to the built-in defaults. Order is
 # priority: when two providers store the same figure, the first enabled one is read. `plan` holds
@@ -79,7 +81,7 @@ market:
 # `month_start_day`), and `reserve_pct` keeps that share of each window for holdings first, then
 # the watchlist. A secret is only ever a ref:NAME name (`nivesh secrets set NAME`); leave the key
 # out when a provider has none. `bse_xbrl` is the fallback, used only when no primary stored
-# statements. `upstox` is disabled and every wire format in its adapter is UNVERIFIED.
+# statements, then `yahoo`. `upstox` is disabled and every wire format in its adapter is UNVERIFIED.
 fundamentals:
   providers:
     - name: tapetide
@@ -88,6 +90,7 @@ fundamentals:
       plan: {daily: 400, monthly: 5000, min_interval_s: 1.1, month_start_day: 1, reserve_pct: {watchlist: 10, universe: 30}}
       credential: ref:TAPETIDE_TOKEN
     - {name: bse_xbrl, enabled: true, role: fallback}
+    - {name: yahoo, enabled: true, role: fallback}  # free, unofficial, lower quality (ADR-0017)
     - {name: upstox, enabled: false, role: primary, credential: ref:UPSTOX_ANALYTICS_TOKEN}
   compare: {statements_tolerance_pct: 1, shareholding_tolerance_pp: 0.5}
 

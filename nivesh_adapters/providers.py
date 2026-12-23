@@ -9,7 +9,7 @@ it): a provider receives the run's callables instead of the run.
 """
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
@@ -114,6 +114,7 @@ BUILTIN: dict[str, str] = {  # name -> "module:Class", imported on first use
     "tapetide": "nivesh_adapters.fundamentals_tapetide:TapetideProvider",
     "bse_xbrl": "nivesh_adapters.fundamentals_in:BseProvider",
     "upstox": "nivesh_adapters.fundamentals_upstox:UpstoxProvider",
+    "yahoo": "nivesh_adapters.fundamentals_yahoo:YahooProvider",
 }
 
 
@@ -156,11 +157,16 @@ def provider_sources(fundamentals: FundamentalsSettings) -> tuple[str, ...]:
     )
 
 
-def revenue_basis_of(fundamentals: FundamentalsSettings, market: str) -> str | None:
-    """How the first enabled statements provider defines revenue, for India (US: not declared)."""
+def revenue_basis_of(
+    fundamentals: FundamentalsSettings, market: str, held: Collection[str] = ()
+) -> str | None:
+    """How revenue is defined, for India (US: not declared): by the best-ranked provider among the
+    sources `held` for this security's revenue rows, else by the first enabled one."""
     if market != "IN":
         return None
     infos = [i for _, i in configured(fundamentals) if Capability.statements in i.capabilities]
+    mine = [i for i in provider_infos(fundamentals) if set(i.sources) & set(held)]
+    infos = mine or infos
     return infos[0].revenue_basis if infos else None
 
 

@@ -78,6 +78,7 @@ def _default_providers() -> list[ProviderSpec]:
             credential="ref:TAPETIDE_TOKEN",
         ),
         ProviderSpec(name="bse_xbrl", role="fallback"),
+        ProviderSpec(name="yahoo", role="fallback"),
         ProviderSpec(name="upstox", enabled=False, credential="ref:UPSTOX_ANALYTICS_TOKEN"),
     ]
 

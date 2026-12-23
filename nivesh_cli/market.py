@@ -20,6 +20,7 @@ from nivesh_adapters.estimates import Estimates
 from nivesh_adapters.fundamentals_in import IndiaFundamentals
 from nivesh_adapters.fundamentals_tapetide import TapetideFundamentals
 from nivesh_adapters.fundamentals_upstox import UpstoxFundamentals
+from nivesh_adapters.fundamentals_yahoo import YahooFundamentals
 from nivesh_adapters.macro import MacroFetch
 from nivesh_adapters.market_ingest import (
     ingest_estimates,
@@ -227,6 +228,10 @@ def _upstox() -> UpstoxFundamentals:  # seam: tests inject a MockTransport clien
     return UpstoxFundamentals()
 
 
+def _yahoo() -> YahooFundamentals:  # seam: tests inject a MockTransport client
+    return YahooFundamentals()
+
+
 @market_app.command("fundamentals")
 def market_fundamentals(
     ctx: typer.Context,
@@ -234,7 +239,8 @@ def market_fundamentals(
     refresh: Annotated[bool, typer.Option(help="Bypass the fundamentals cache.")] = False,
 ) -> None:
     """Fetch statements (US: SEC EDGAR; India: the providers enabled under `fundamentals.providers`
-    in the config, by default Tapetide with BSE XBRL as the fallback) and, for US, filing text
+    in the config, by default Tapetide with BSE XBRL and then
+    Yahoo (unofficial, lower quality) as fallbacks) and, for US, filing text
     sections. Tapetide needs TAPETIDE_TOKEN (`nivesh secrets set`); its plan limits are in the same
     config block (see `nivesh quota status`)."""
     with user_errors(), stores(ctx) as st:
@@ -243,7 +249,7 @@ def market_fundamentals(
         rep = ingest_fundamentals(
             st.duck, st.sql, st.settings, sec, refresh=refresh,
             edgar=shared, india=_india_fundamentals, tapetide=_tapetide,
-            adapters={"upstox": _upstox},
+            adapters={"upstox": _upstox, "yahoo": _yahoo},
         )  # fmt: skip
         fil = (
             ingest_filings(

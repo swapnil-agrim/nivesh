@@ -10,10 +10,10 @@ Needs [uv](https://docs.astral.sh/uv/) and macOS or Linux. In Claude Code:
 ```
 Then say "set up Nivesh". After that, ask in plain words: "should I buy Reliance now?", "here is my holdings
 CSV, what should I sell?", "how have past portfolio calls done?". Your config, data and keys stay in `~/.nivesh`
-and your OS keychain. Prices and technical analysis are free. Indian financial statements need a Tapetide plan (free for 7 days after
-signup); the BSE fallback often fails, and without statements there is no India verdict. Verdicts run AI agents
+and your OS keychain. Prices and technical analysis are free. Indian financial statements come from Tapetide (a paid plan, free for 7
+days after signup). Without it they come from Yahoo Finance's unofficial data: lower quality, annual only, none
+for banks, lenders or insurers, and Yahoo's terms forbid automated collection (ADR-0017). Verdicts run AI agents
 and use your Claude budget.
-NSE holidays ship up to 2026: India price fetches for 2027 need the year's list added to `nivesh.yaml`.
 
 **Disclaimer.** Nivesh is a research tool, not investment advice, and its authors are not registered
 investment advisers or research analysts. Verdicts can be wrong. Data sources have their own terms and you
@@ -43,7 +43,7 @@ Market data (E4) can use four secrets, set with `nivesh secrets set NAME` (or en
 report the gap instead of failing), and `TAPETIDE_TOKEN` (a token from tapetide.com/settings/tokens; the source of Indian statements, 6 calls per company, cached 7 days; the plan limits come from `fundamentals.providers` in the config, defaults 400 a day and 5,000 a month, counted by a local ledger you can check with `nivesh quota status`; without the token `market fundamentals` says so and `fa` reports India items unavailable). Prices need none of them: without `EDGAR_CONTACT`,
 `nivesh master build` skips US securities, says so and builds the rest. Then `nivesh master build`,
 and for example `nivesh market prices RELIANCE --start 2026-01-01 --end 2026-01-31`. NSE holidays
-ship for 2024-2026 (built in, and united per year with `market.nse_holidays` in
+ship for 2024-2027 (built in, and united per year with `market.nse_holidays` in
 `config/nivesh.yaml`); extend the list yearly from the NSE circular: a year with no entry anywhere
 still fails loudly instead of guessing. `market prices` skips a bad row of another security (such as
 a T0 trade-to-trade row with a close outside its range) and reports the count; a bad row of the

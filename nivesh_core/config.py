@@ -150,7 +150,7 @@ class MarketSettings(BaseModel):
         return v
 
     def effective_nse_holidays(self) -> dict[int, frozenset[date]]:
-        """Built-in lists (2024-2026) united per year with the configured `nse_holidays`."""
+        """Built-in lists (2024-2027) united per year with the configured `nse_holidays`."""
         return merged_nse_holidays(self.nse_holidays)
 
     @field_validator("nse_holidays")

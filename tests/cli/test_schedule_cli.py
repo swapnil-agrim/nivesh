@@ -115,11 +115,11 @@ def test_status_warns_when_a_listed_year_has_too_few_dates(env: Env) -> None:
     cfg = Path(env[0][1]) / "nivesh.yaml"
     cfg.write_text(
         cfg.read_text().replace(
-            "  nse_holidays:", "  nse_holidays:\n    2027: [2027-01-26, 2027-05-03, 2027-10-20]"
+            "  nse_holidays:", "  nse_holidays:\n    2028: [2028-01-26, 2028-05-03, 2028-10-20]"
         )
     )
-    r = call(env, "schedule", "status", "--now", "2027-01-04T08:00:00+05:30")
-    assert "NSE holiday list has only 3 dates for 2027" in r.stdout
+    r = call(env, "schedule", "status", "--now", "2028-01-04T08:00:00+05:30")
+    assert "NSE holiday list has only 3 dates for 2028" in r.stdout
 
 
 def test_schedule_warnings_use_merged_list(env: Env) -> None:
@@ -129,8 +129,8 @@ def test_schedule_warnings_use_merged_list(env: Env) -> None:
 
 
 def test_status_warns_when_the_year_has_no_holiday_list(env: Env) -> None:
-    r = call(env, "schedule", "status", "--now", "2027-01-04T08:00:00+05:30")
-    assert "NSE holiday list has no dates for 2027" in r.stdout
+    r = call(env, "schedule", "status", "--now", "2028-01-04T08:00:00+05:30")
+    assert "NSE holiday list has no dates for 2028" in r.stdout
 
 
 def test_invalidation_stores_a_level_and_latest_wins(env: Env) -> None:

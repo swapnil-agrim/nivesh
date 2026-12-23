@@ -395,6 +395,7 @@ def load_screen_inputs(
         if want & {"benchmark", "sector_bars"}
         else ({}, {})
     )
+    held = _revenue_sources(duck, ids, as_of)
     rows = (
         load_statements(duck, ids, as_of, fundamentals=fundamentals) if "statements" in want else {}
     )
@@ -436,8 +437,24 @@ def load_screen_inputs(
             sid, m.symbol, m.market, m.sector, kind, bars.get(sid, ()),
             by_market.get(m.market), by_sector.get(m.sector or ""), mine, mine_share, valuation,
             peers, tuple(estimates.get(sid, ())), flags,
-            revenue_basis_of(fundamentals, m.market),
+            revenue_basis_of(fundamentals, m.market, held.get(sid, ())),
         )  # fmt: skip
+    return out
+
+
+def _revenue_sources(
+    duck: duckdb.DuckDBPyConnection, ids: Sequence[int], as_of: date
+) -> dict[int, set[str]]:
+    """Which sources hold each security's newest annual revenue, in one query."""
+    out: dict[int, set[str]] = {}
+    for sid, source in duck.execute(
+        "SELECT security_id, source FROM fundamental "
+        "WHERE item = 'revenue' AND period_type = 'A' AND filed_at <= ? "
+        "AND list_contains(?, security_id) "
+        "QUALIFY period_end = max(period_end) OVER (PARTITION BY security_id)",
+        [as_of, list(ids)],
+    ).fetchall():
+        out.setdefault(int(sid), set()).add(str(source))
     return out
 
 
