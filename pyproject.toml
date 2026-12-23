@@ -9,7 +9,7 @@ description = "Nivesh: agentic investment research agent (India + US), read-only
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 dependencies = [
-  "fastmcp==4.1.0",
+  "fastmcp==4.1.2",
   "claude-agent-sdk==0.2.165",
   "pydantic==2.14.0",
   "pyyaml==6.0.3",
