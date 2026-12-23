@@ -9,10 +9,11 @@ Needs [uv](https://docs.astral.sh/uv/) and macOS or Linux. In Claude Code:
 /plugin install nivesh@nivesh
 ```
 Then say "set up Nivesh". After that, ask in plain words: "should I buy Reliance now?", "here is my holdings
-CSV, what should I sell?", "how have past calls done?". Your config, data and keys stay in `~/.nivesh`
+CSV, what should I sell?", "how have past portfolio calls done?". Your config, data and keys stay in `~/.nivesh`
 and your OS keychain. Prices and technical analysis are free. Indian financial statements need a Tapetide plan (free for 7 days after
 signup); the BSE fallback often fails, and without statements there is no India verdict. Verdicts run AI agents
 and use your Claude budget.
+NSE holidays ship up to 2026: India price fetches for 2027 need the year's list added to `nivesh.yaml`.
 
 **Disclaimer.** Nivesh is a research tool, not investment advice, and its authors are not registered
 investment advisers or research analysts. Verdicts can be wrong. Data sources have their own terms and you

@@ -1,6 +1,6 @@
-# Handoff: plugin-v1 (paused at the Review phase)
+# Handoff: plugin-v1 (reviewed, PR opened)
 
-Branch `sdlc/plugin-v1`, cut from `main` at 34678ac. Pushed; **no PR opened yet**.
+Branch `sdlc/plugin-v1`, cut from `main` at 34678ac. Pushed; PR open, not merged.
 This file is in a public repo: keep personal data, keys and holdings out of it.
 
 ## The owner's aim
@@ -33,17 +33,14 @@ Verified:
 Not verified: plain-text prompts routing to the right skill (the `claude` CLI login had expired); a
 research verdict (needs statements and spends model budget); install from GitHub (needs `main`); the US path.
 
-## Review: not done
-An independent reviewer was started and **stopped before reporting**. No findings exist. Run the review fresh:
-`/sigma-review` on this branch. Ask it to cover launcher path/quoting safety, what the skills let an agent
-execute, secret/PII exposure, and each skill instruction against real CLI behaviour. The Sigma config is
-untracked in the main checkout (`.sdlc/config.json`), so on another machine run `/sigma-init` first.
+## Review: done (2026-12-23)
+Independent review run; launcher, skill and path findings fixed; `make check` 4002 passed, 1 skipped;
+`claude plugin validate --strict .` passed. Not fixed, because it needs engine code or data: NSE holidays end
+at 2026; `research` ranks a lone stock against itself and records no ledger call.
 
 ## Remaining steps
-1. Independent review; fix findings.
-2. `make check`, `claude plugin validate --strict .`.
-3. Open the PR to `main` (owner already asked for review then PR). Do not merge unless asked.
-4. After merge: test `/plugin marketplace add swapnil-agrim/nivesh` and `/plugin install nivesh@nivesh`,
+1. Merge the PR when the owner asks.
+2. After merge: test `/plugin marketplace add swapnil-agrim/nivesh` and `/plugin install nivesh@nivesh`,
    and check the three routing prompts.
 
 ## Open problems (AC-3 is not met)

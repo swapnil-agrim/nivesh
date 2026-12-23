@@ -113,3 +113,16 @@ def test_every_command_a_skill_names_exists(path: Path) -> None:
                 break
             assert word in children, f"{path.parent.name}: nivesh {line}"
             node = children[word]
+
+
+@pytest.mark.parametrize("char", ["&", "|", "\\", '"'])
+def test_launcher_refuses_a_home_it_would_corrupt(tmp_path: Path, char: str) -> None:
+    home = tmp_path / f"a{char}b"
+    done = subprocess.run(  # noqa: S603 - our own launcher, fixed arguments
+        [str(LAUNCHER), "status"],
+        env={"NIVESH_HOME": str(home), "HOME": str(tmp_path), "PATH": os.environ["PATH"]},
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode != 0 and "NIVESH_HOME" in done.stderr
+    assert not home.exists()

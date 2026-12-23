@@ -9,6 +9,10 @@ command -v uv >/dev/null 2>&1 || {
 }
 home=${NIVESH_HOME:-$HOME/.nivesh}
 case $home in /*) ;; *) home=$PWD/$home ;; esac
+case $home in *['&|"\']*)  # these would corrupt the sed rewrite or the YAML below
+  echo "nivesh: NIVESH_HOME ($home) must not contain & | \\ or \"; set NIVESH_HOME to another folder" >&2
+  exit 2 ;;
+esac
 cfg=${NIVESH_CONFIG_DIR:-$home/config}
 case $cfg in /*) ;; *) cfg=$PWD/$cfg ;; esac
 
@@ -18,7 +22,7 @@ if [ ! -f "$cfg/nivesh.yaml" ]; then  # first run: copy the example config, neve
   for f in profile.yaml schedule.yaml security_renames.yaml screens/*.yaml; do
     for src in "$root"/config/$f; do
       dst=$cfg/${src#"$root"/config/}
-      [ -f "$dst" ] || cp "$src" "$dst"
+      [ -f "$dst" ] || { cp "$src" "$dst.$$" && mv -f "$dst.$$" "$dst"; }
     done
   done
   # Written last and renamed into place, so a concurrent start never reads a partial copy.
