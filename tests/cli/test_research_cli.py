@@ -203,3 +203,79 @@ def test_json_output_exact_decimals_sorted_keys(env: Env, monkeypatch: pytest.Mo
     data = json.loads(r.stdout)
     assert r.stdout.strip() == json.dumps(data, sort_keys=True, ensure_ascii=False)
     assert data["title"] == "Research note: Example AAA"
+
+
+def ledger(env: Env) -> list[tuple[Any, ...]]:
+    c = sqlite3.connect(env[1] / "nivesh.sqlite")
+    try:
+        return c.execute(
+            "SELECT run_id, verdict, horizon, source, reported, benchmark_level FROM ledger_entry"
+        ).fetchall()
+    finally:
+        c.close()
+
+
+@pytest.mark.parametrize("tier", ["quick", "deep"])
+def test_every_research_run_writes_one_ledger_row(
+    env: Env, monkeypatch: pytest.MonkeyPatch, tier: str
+) -> None:
+    install(monkeypatch)
+    r = call(env, "research", "AAA", tier)
+    assert r.exit_code == 0, r.output
+    [(run_id, _, horizon, source, reported, level)] = ledger(env)
+    assert (run_id, horizon, source, reported) == (1, "long_term_1y_plus", "verdict", 1)
+    assert level is not None
+    saved = json.loads((run_path(env[1], 1) / "snapshot.json").read_text())["call_time"]
+    assert saved["horizon"] == "long_term_1y_plus" and saved["close"] and "gaps" in saved
+
+
+def test_positional_horizon_uses_its_card_and_overrides_the_model(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install(monkeypatch)
+    r = call(env, "research", "AAA", "--horizon", "positional")
+    assert r.exit_code == 0, r.output
+    assert ledger(env)[0][2] == "positional_1_6m"
+    saved = json.loads((run_path(env[1], 1) / "snapshot.json").read_text())
+    assert [e["score_card"]["horizon"] for e in saved["engine_outputs"].values()] == ["positional"]
+    assert call(env, "research", "AAA", "--horizon", "soon").exit_code == 2
+
+
+def test_an_insufficient_verdict_is_recorded_too(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(monkeypatch, pm=reply("not json"))
+    assert call(env, "research", "AAA").exit_code == 0
+    assert [row[1] for row in ledger(env)] == ["INSUFFICIENT_DATA"]
+
+
+def test_a_failed_run_writes_no_row(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(monkeypatch)
+
+    def boom(*a: Any, **k: Any) -> Any:
+        raise NiveshError("no note")
+
+    monkeypatch.setattr(cresearch, "research_report", boom)
+    assert call(env, "research", "AAA").exit_code == 1
+    assert ledger(env) == []
+
+
+def test_a_failed_ledger_write_exits_1_and_keeps_the_report(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install(monkeypatch)
+
+    def locked(*a: Any, **k: Any) -> Any:
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(cresearch, "record_calls", locked)
+    r = call(env, "research", "AAA")
+    assert r.exit_code == 1 and "was not recorded" in r.output
+    assert (run_path(env[1], 1) / "report.md").is_file()
+
+
+def test_scorecard_shows_research_as_its_own_command(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install(monkeypatch)
+    assert call(env, "research", "AAA").exit_code == 0
+    r = call(env, "scorecard")
+    assert r.exit_code == 0 and "research" in r.output, r.output
