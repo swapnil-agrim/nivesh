@@ -16,4 +16,4 @@ In this file `nivesh` means `"${CLAUDE_PLUGIN_ROOT}/bin/nivesh"`.
 Run only what the question needs. For the track record, report counts with the rates, and repeat "not
 enough data" when the engine says it: under 20 scored calls nothing is proven. Calls are scored only
 after `nivesh rescore` has run.
-Only `ideas` and `review holdings` calls are recorded; single-stock `research` verdicts are not.
+`ideas`, `review holdings` and `research` calls are recorded, followed or not.

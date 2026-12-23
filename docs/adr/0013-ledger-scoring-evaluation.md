@@ -52,6 +52,8 @@ Every figure is the owner's own record and not investment advice.
   security's entry bar, within 5 days. With no benchmark the rows turn insufficient after the
   grace window and the reason is printed. Every output carries the note **price index, not TRI**
   until the owner loads and configures a TRI symbol (X2).
+- **Horizon in dedupe (2026-12-23, #161).** Calls fold only within one horizon: a 1-6 month and a
+  year-plus call on a security are two claims.
 - **OD-6 Scorecard.** A bucket with fewer than 20 scored calls (`scoring.min_bucket`) reads **not
   enough data**. The unit of count is the call (a distinct surviving ledger row), never a score
   row. Every dimension except `horizon` uses one primary horizon (`scoring.primary_horizon_weeks`,

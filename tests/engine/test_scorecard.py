@@ -155,3 +155,9 @@ def test_survivor_of_resolves_chains() -> None:
 def test_empty() -> None:
     d = dedupe_calls([], 13)
     assert d.kept == () and d.survivor_of == {}
+
+
+def test_calls_of_different_horizons_do_not_fold() -> None:
+    a = CallKey(1, 7, date(2026, 1, 5), "BUY", horizon="long_term_1y_plus")
+    b = CallKey(2, 7, date(2026, 1, 5), "BUY", horizon="positional_1_6m")
+    assert dedupe_calls([a, b], 13).kept == (1, 2)

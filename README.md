@@ -177,7 +177,7 @@ a manual decision.
 - E12 deferred (each gets a follow-up issue; see ADR-0013):
   - X1: paper model portfolio (ST-12.5): next-day-open fills, costs, risk limits, NAV against benchmark, drawdown, Sharpe, monthly report.
   - X2: total-return benchmarks and dividend-inclusive scoring.
-  - X3: record `/research` committee verdicts in the ledger; thesis from an acted entry call.
+  - X3: thesis from an acted entry call (`/research` verdicts are recorded since #161).
   - X4: the `nivesh-memory` read-only MCP server.
   - X5: LLM-judge evals, a nightly golden runner, point-in-time engine backtest with survivorship-aware constituents.
   - X6: owner sign-off of the scoring defaults; carry-over of #98 and #79.

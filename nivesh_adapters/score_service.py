@@ -203,7 +203,7 @@ def load_scored_calls(
     entries = [e for e in list_calls(sql) if e.id is not None]
     dedup = dedupe_calls(
         [
-            CallKey(e.id or 0, e.security_id, issue_day(e), e.verdict, e.corrects_id)
+            CallKey(e.id or 0, e.security_id, issue_day(e), e.verdict, e.corrects_id, e.horizon)
             for e in entries
         ],
         sc.primary_horizon_weeks,

@@ -73,6 +73,8 @@ class CommitteeInputs:
     securities: tuple[SecurityInput, ...]
     as_of: date
     profile_limits: dict[str, str]
+    horizon: str | None = None  # the ledger horizon asked for; None leaves the PM's choice
+    call_time: Mapping[str, Any] = field(default_factory=dict)  # facts as of the call, saved as is
 
 
 @dataclass
@@ -102,7 +104,7 @@ class CommitteeResult:
 def prepare_inputs(
     duck: duckdb.DuckDBPyConnection, sql: sqlite3.Connection, settings: Settings,
     profile: Profile, queries: list[str], day: date, *, starter_weight_pct: Decimal,
-    cards: Mapping[int, ScoreCard] | None = None,
+    cards: Mapping[int, ScoreCard] | None = None, horizon: str = "long_term",
 ) -> CommitteeInputs:  # fmt: skip
     """Resolve the securities and compute the score cards and risk facts in code. `cards`
     (by security id) are score cards already computed over a universe: nothing is scored again,
@@ -121,9 +123,9 @@ def prepare_inputs(
             items.append(SecurityInput(target, None, facts))
             continue
         if cards is None:
-            card = svc.score_one(duck, sql, settings, q, "long_term", day).card
+            card = svc.score_one(duck, sql, settings, q, horizon, day).card
         else:
-            card = cards.get(sec.id) or ScoreCard(sec.id, "long_term")  # empty: a data gap
+            card = cards.get(sec.id) or ScoreCard(sec.id, horizon)  # empty: a data gap
         target = Target(sec.id, sec.symbol, sec.name or sec.symbol, sec.asset_class or "equity",
                         sec.market)  # fmt: skip
         items.append(SecurityInput(target, card, facts))
@@ -144,7 +146,9 @@ def snapshot_payload(
     agents_digest = hashlib.sha256(
         json.dumps(cfg.model_dump(mode="json"), sort_keys=True).encode()
     ).hexdigest()
+    extra = {"call_time": svc.plain(dict(inputs.call_time))} if inputs.call_time else {}
     return {
+        **extra,
         "run_id": run_id, "as_of": inputs.as_of.isoformat(), "tier": tier,
         "securities": [
             {"security_id": s.target.security_id, "symbol": s.target.symbol, "kind": s.target.kind}
@@ -206,9 +210,15 @@ def finalise(
     )  # fmt: skip
 
 
+def _at_horizon(v: CommitteeVerdict, horizon: str | None) -> CommitteeVerdict:
+    """The horizon asked for, not the model's: the score card was weighted for it."""
+    return v if horizon is None else v.model_copy(update={"horizon": horizon})
+
+
 def _pm_prompt(
     sec: SecurityInput, as_of: date, mode: str, coverage: Decimal, views: dict[str, BaseModel],
     debate: Debate | None, risk: RiskAssessment, lenses: Lenses | None, failures: list[str],
+    horizon: str | None,
 ) -> str:  # fmt: skip
     body: dict[str, Any] = {
         "task": "Propose the verdict from these inputs only. Use no tools.",
@@ -223,6 +233,8 @@ def _pm_prompt(
         },
         "lenses": None if lenses is None else [v.model_dump(mode="json") for v in lenses.views],
     }  # fmt: skip
+    if horizon:
+        body["horizon"] = horizon
     return json.dumps(body, sort_keys=True)
 
 
@@ -347,6 +359,7 @@ class _Committee:
             proposal, sec, self.inputs.as_of, coverage, veto.veto,
             bounds, cfg.min_coverage_pct, notes,
         )  # fmt: skip
+        verdict = _at_horizon(verdict, self.inputs.horizon)
         self.store.output("verdict", t.security_id, verdict.model_dump(mode="json"))
         count = None
         if lenses is not None and lenses.views:
@@ -373,10 +386,22 @@ class _Committee:
                 errors.append("review_date must be after as_of")
             if model.verdict in UPWARD and not model.invalidation:
                 errors.append("an upward verdict needs at least one invalidation item")
+            zone = model.entry_zone
+            if zone and zone.low > zone.high:
+                errors.append("entry_zone low is above high")
             return errors
 
         prompt = _pm_prompt(
-            sec, as_of, self.run.mode, coverage, views, debate, risk, lenses, failures
+            sec,
+            as_of,
+            self.run.mode,
+            coverage,
+            views,
+            debate,
+            risk,
+            lenses,
+            failures,
+            self.inputs.horizon,
         )
         return await self.run.run(
             SPECS["pm"], prompt, security_id=sid, extra_check=check, evidence_ids=frozenset()
@@ -419,6 +444,7 @@ async def run_committee(
         bounds = weight_bounds(sec.facts)
         v = finalise(None, sec, inputs.as_of, D(0), True, bounds, cfg.min_coverage_pct, [reason])
         risk = merge_assessment(None, sec.facts, risk_veto(sec.facts), bounds)
+        v = _at_horizon(v, inputs.horizon)
         out.results.append(
             SecurityResult(sec.target.security_id, v, {}, None, None, risk, None, D(0), [reason])
         )
