@@ -10,8 +10,9 @@ Needs [uv](https://docs.astral.sh/uv/) and macOS or Linux. In Claude Code:
 ```
 Then say "set up Nivesh". After that, ask in plain words: "should I buy Reliance now?", "here is my holdings
 CSV, what should I sell?", "how have past portfolio calls done?". Your config, data and keys stay in `~/.nivesh`
-and your OS keychain. Prices and technical analysis are free. Indian financial statements need a Tapetide plan (free for 7 days after
-signup); the BSE fallback often fails, and without statements there is no India verdict. Verdicts run AI agents
+and your OS keychain. Prices and technical analysis are free. Indian financial statements come from Tapetide (a paid plan, free for 7
+days after signup). Without it they come from Yahoo Finance's unofficial data: lower quality, annual only, none
+for banks, lenders or insurers, and Yahoo's terms forbid automated collection (ADR-0017). Verdicts run AI agents
 and use your Claude budget.
 NSE holidays ship up to 2026: India price fetches for 2027 need the year's list added to `nivesh.yaml`.
 

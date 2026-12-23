@@ -74,7 +74,13 @@ def env(
         [],
     )
     duck = open_duck(tmp_path / "nivesh.duckdb")
-    settings = Settings(data_dir=str(tmp_path), market=MarketSettings())
+    # without the Yahoo fallback: these tests are about Tapetide and BSE (test_fundamentals_yahoo)
+    defaults = FundamentalsSettings()
+    providers = [p for p in defaults.providers if p.name != "yahoo"]
+    settings = Settings(
+        data_dir=str(tmp_path), market=MarketSettings(),
+        fundamentals=FundamentalsSettings(providers=providers),
+    )  # fmt: skip
     yield Env(sql, duck, settings, SecurityMaster(sql))
     duck.close()
     sql.close()

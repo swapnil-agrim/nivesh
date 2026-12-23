@@ -27,8 +27,14 @@ def load(tmp_path: Path, text: str) -> Settings:
 
 def test_defaults_reproduce_todays_setup() -> None:
     f = FundamentalsSettings()
-    assert [p.name for p in f.providers] == ["tapetide", "bse_xbrl", "upstox"]
-    tape, bse, upstox = f.providers
+    assert [p.name for p in f.providers] == ["tapetide", "bse_xbrl", "yahoo", "upstox"]
+    tape, bse, yahoo, upstox = f.providers
+    assert (yahoo.enabled, yahoo.role, yahoo.plan, yahoo.credential) == (
+        True,
+        "fallback",
+        None,
+        None,
+    )
     assert (tape.enabled, tape.role, tape.credential) == (True, "primary", "ref:TAPETIDE_TOKEN")
     assert tape.plan == PlanSettings(daily=400, monthly=5000)
     assert tape.plan is not None

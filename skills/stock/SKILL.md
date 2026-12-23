@@ -51,6 +51,8 @@ in the background, since it can take many minutes. Use `deep` only if they ask f
 - Lead with the verdict exactly as printed. Do not soften, upgrade or override it.
 - Then the main reasons, the risks and what would prove it wrong, the entry zone and suggested weight if
   given, the data dates and every data gap.
+- If the fetch said the statements are from Yahoo Finance, say so first: lower quality, annual only,
+  promoter pledge not checked.
 - Keep any `DRAFT - UNVERIFIED NUMBERS` banner and any listed override.
 - Give the path of the saved report. This verdict is not recorded in the track record.
 - End with: *This is research from your own data, not investment advice. Verify before acting.*

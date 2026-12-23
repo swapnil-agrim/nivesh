@@ -62,6 +62,8 @@ from tests.provider_fx import (
     upstox_adapter,
     upstox_cred,
 )
+from tests.yahoo_fx import Yahoo
+from tests.yahoo_fx import adapter as yahoo_adapter
 
 BANK_ITEMS = {"gnpa_pct", "nnpa_pct", "nim_pct", "casa_pct", "car_pct"}
 
@@ -137,6 +139,7 @@ def test_configured_returns_enabled_specs_in_config_order_with_their_info() -> N
     assert [(s.name, i.name) for s, i in got] == [
         ("tapetide", "tapetide"),
         ("bse_xbrl", "bse_xbrl"),
+        ("yahoo", "yahoo"),
     ]
     assert all(isinstance(i, ProviderInfo) for _, i in got)  # upstox is disabled: never looked up
 
@@ -161,7 +164,7 @@ def test_an_unregistered_enabled_name_fails_when_resolved_not_at_import() -> Non
 
 def test_provider_sources_list_enabled_then_disabled_and_ignore_unregistered_disabled() -> None:
     assert provider_sources(FundamentalsSettings()) == (
-        "tapetide", "tapetide_est", "bse_xbrl", "upstox",  # upstox: registered but disabled
+        "tapetide", "tapetide_est", "bse_xbrl", "yahoo_est", "upstox",  # upstox: disabled
     )  # fmt: skip
     off = [
         ProviderSpec(name="tapetide", enabled=False),
@@ -175,7 +178,7 @@ def test_provider_sources_list_enabled_then_disabled_and_ignore_unregistered_dis
 
 def test_provider_infos_are_the_enabled_providers_then_the_disabled_registered_ones() -> None:
     assert [i.name for i in provider_infos(FundamentalsSettings())] == [
-        "tapetide", "bse_xbrl", "upstox",
+        "tapetide", "bse_xbrl", "yahoo", "upstox",
     ]  # fmt: skip
     off = [ProviderSpec(name="upstox"), ProviderSpec(name="tapetide", enabled=False),
            ProviderSpec(name="nosuch", enabled=False)]  # fmt: skip
@@ -443,9 +446,11 @@ def test_a_fallback_that_finds_nothing_still_reports_what_is_already_stored(worl
     write_fundamentals(world.duck, world.sec.id, [], "tapetide_est", shareholding=[held])
     empty = Bse(filings=[])
     empty.share = []
+    nothing = Yahoo(drop="annualOperatingRevenue")
     rep = ingest(
-        world, world.settings, tapetide=lambda: tx.adapter(tx.Tapetide()), india=india(empty)
-    )
+        world, world.settings, tapetide=lambda: tx.adapter(tx.Tapetide()), india=india(empty),
+        adapters={"yahoo": lambda: yahoo_adapter(nothing)},
+    )  # fmt: skip
     assert rep.rows == 0 and rep.shareholding == 1  # no token, BSE has nothing: the count stays
 
 
@@ -566,7 +571,8 @@ def test_rows_are_point_in_time_and_stored_under_a_declared_source(
 ) -> None:
     out = collect(world, h, h.serve())
     res, info = out.res, type(out.provider).info
-    assert res.statements and res.shareholding
+    assert res.statements
+    assert bool(res.shareholding) == (Capability.shareholding in info.capabilities)
     stored = {src for src, _ in res.groups} | {res.shareholding_source or res.groups[0][0]}
     assert stored <= set(info.sources)
     for _, rows in res.groups:
@@ -582,7 +588,8 @@ def test_nothing_filed_after_the_as_of_date_appears_and_results_carry_utc_stamps
     rows = [r for _, rs in res.groups for r in rs]
     assert all(r.filed_at <= h.early for r in rows)
     assert all(s.filed_at <= h.early for s in res.shareholding)
-    assert res.shareholding  # the early data set still has something to show
+    holds = Capability.shareholding in h.provider(None).info.capabilities
+    assert res.shareholding or not holds  # the early data set still has something to show
     if h.cred:
         world.mp.setenv(*h.cred)
     fetched = h.adapter(h.serve()).fetch(**h.fetch_params)

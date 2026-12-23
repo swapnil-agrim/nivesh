@@ -28,6 +28,7 @@ from nivesh_adapters.fundamentals_upstox import (
     UpstoxProvider,
     map_corporate_actions,
 )
+from nivesh_adapters.fundamentals_yahoo import YahooProvider
 from nivesh_adapters.providers import (
     Capability,
     CollectContext,
@@ -44,6 +45,7 @@ from nivesh_core.secrets import get_secret
 from nivesh_core.timeutil import utcnow
 from nivesh_engine.statements import StatementRow
 from tests import tapetide_fx as tx
+from tests import yahoo_fx as yx
 from tests.adapters.test_fundamentals_ingest import Bse, india
 
 FX = Path(__file__).resolve().parent / "fixtures" / "market"
@@ -430,5 +432,41 @@ def _upstox() -> Harness:
     )
 
 
+# Yahoo (synthetic) --------------------------------------------------------------------------------
+
+
+def _yahoo() -> Harness:
+    spec = FundamentalsSettings().provider("yahoo")
+    assert spec is not None
+    fy = date(2026, 3, 31)
+
+    def reply(kind: str) -> httpx.Response:
+        return {
+            "401": httpx.Response(401),
+            "echo": httpx.Response(200, json={"timeseries": {"error": "nothing to see"}}),
+            "malformed": httpx.Response(200, text="{not json"),
+            "quota": httpx.Response(429),
+        }[kind]
+
+    return Harness(
+        name="yahoo",
+        spec=spec,
+        serve=lambda drop=False, variant="": yx.Yahoo(
+            drop="annualOperatingCashFlow" if drop else ""
+        ),
+        adapter=yx.adapter,
+        provider=lambda v: YahooProvider(spec, None if v is None else lambda: yx.adapter(v)),
+        reply=reply,
+        fetch_params={"resource": "annual", "symbol": "RELIANCE"},
+        known={
+            ("revenue", "A", fy): Decimal(1300) * CRORE,
+            ("net_income", "A", fy): Decimal(130) * CRORE,
+            ("shares_out", "A", fy): Decimal(100000000),
+        },
+        dropped="cfo",
+        early=date(2025, 6, 30),
+    )
+
+
 # The harnesses the contract suite runs over. A new provider appends its own here.
-HARNESSES: list[Harness] = [_tapetide(), _bse(), _fake(), _upstox()]
+HARNESSES: list[Harness] = [_tapetide(), _bse(), _fake(), _upstox(), _yahoo()]
