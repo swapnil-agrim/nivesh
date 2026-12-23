@@ -59,7 +59,7 @@ market:
     dii_net: {source: nse_flows, id: dii}
   feeds:
     - {name: example-news, url: "https://example.invalid/feed.xml", kind: rss}
-  # NSE holidays are gazette-announced, not computable. Shipped 2024-2026 (weekday closures
+  # NSE holidays are gazette-announced, not computable. Shipped 2024-2027 (weekday closures
   # only), also built in and united per year with this list; extend yearly from the NSE circular.
   # A year with no entry anywhere still fails loudly (CalendarUnknown).
   nse_holidays:
@@ -71,6 +71,8 @@ market:
     2026: [2026-01-15, 2026-01-26, 2026-03-03, 2026-03-26, 2026-03-31, 2026-04-03, 2026-04-14,
            2026-05-01, 2026-05-28, 2026-06-26, 2026-09-14, 2026-10-02, 2026-10-20, 2026-11-10,
            2026-11-24, 2026-12-25]
+    2027: [2027-01-26, 2027-03-10, 2027-03-22, 2027-03-26, 2027-04-14, 2027-04-15, 2027-04-19,
+           2027-05-17, 2027-06-16, 2027-10-29]
 
 # Fundamentals providers (ADR-0016), example only and equal to the built-in defaults. Order is
 # priority: when two providers store the same figure, the first enabled one is read. `plan` holds

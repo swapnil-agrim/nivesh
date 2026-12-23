@@ -218,7 +218,7 @@ def test_ingest_rejects_bad_range_mf_and_unknown_calendar_year(env: Env) -> None
             env.duck, env.settings, env.sec("SCHEMEX"), IN_DAYS[0], IN_DAYS[1], **adapters(feed)
         )
     with pytest.raises(CalendarUnknown, match="nse_holidays"):
-        run_in(env, feed, date(2027, 1, 4), date(2027, 1, 5))
+        run_in(env, feed, date(2028, 1, 4), date(2028, 1, 5))
 
 
 def test_adapter_data_is_json_native(env: Env) -> None:
@@ -295,5 +295,5 @@ def test_calendar_for_nse_sees_builtin_2025() -> None:
 
     cal = calendar_for("IN", Settings(market=MarketSettings()))
     assert not cal.is_session(date(2025, 8, 15)) and cal.is_session(date(2025, 8, 18))
-    with pytest.raises(CalendarUnknown, match="2027"):
-        cal.is_session(date(2027, 1, 4))
+    with pytest.raises(CalendarUnknown, match="2028"):
+        cal.is_session(date(2028, 1, 4))

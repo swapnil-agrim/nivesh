@@ -21,7 +21,7 @@ Use two years of history ending on the last trading day:
     nivesh market fundamentals 'NSE:SYMBOL'
 
 For a US stock use `'US:SYMBOL'` and skip the NIFTY line. The first fetch downloads about two years of daily
-files and can take several minutes: run it in the background. NSE holidays ship only up to 2026; on an
+files and can take several minutes: run it in the background. NSE holidays ship only up to 2027; on an
 unknown-calendar-year error, tell the user and never write holiday dates from memory.
 
 India statements use 6 calls of the user's Tapetide quota per company (cached 7 days).

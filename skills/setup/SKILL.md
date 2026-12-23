@@ -37,5 +37,5 @@ typed by the user into their own terminal.
    `~/.nivesh/config/nivesh.yaml`: `- {name: yahoo, enabled: true, role: fallback}`.
 7. If this was the first run, ask them to reconnect the `nivesh` MCP servers (`/mcp`) or restart.
 
-NSE holidays ship for 2024-2026. If a command reports an unknown calendar year, add that year's
+NSE holidays ship for 2024-2027. If a command reports an unknown calendar year, add that year's
 holidays from the NSE circular under `market.nse_holidays` in `nivesh.yaml`.

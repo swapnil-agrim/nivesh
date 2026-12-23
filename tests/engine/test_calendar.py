@@ -128,4 +128,4 @@ def test_calendar_unknown_message_names_config_key_and_builtin_range() -> None:
     with pytest.raises(CalendarUnknown) as e:
         NSE.is_session(date(2025, 1, 6))
     msg = str(e.value)
-    assert "market.nse_holidays" in msg and "config/nivesh.yaml" in msg and "2024-2026" in msg
+    assert "market.nse_holidays" in msg and "config/nivesh.yaml" in msg and "2024-2027" in msg
