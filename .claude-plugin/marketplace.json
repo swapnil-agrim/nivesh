@@ -1,0 +1,14 @@
+{
+  "name": "nivesh",
+  "description": "Read-only stock research for India and US: stock verdicts and portfolio review from your own data.",
+  "owner": {
+    "name": "swapnil-agrim"
+  },
+  "plugins": [
+    {
+      "name": "nivesh",
+      "source": "./",
+      "description": "Read-only stock research for India and US: stock verdicts and portfolio review from your own data."
+    }
+  ]
+}

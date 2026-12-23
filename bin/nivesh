@@ -1,0 +1,42 @@
+#!/bin/sh
+# Plugin entry point, and the one place that decides where a plugin user's config, data and venv
+# live (NIVESH_HOME, default ~/.nivesh): never inside the plugin folder, which updates replace.
+set -eu
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+command -v uv >/dev/null 2>&1 || {
+  echo "nivesh: 'uv' is required: https://docs.astral.sh/uv/getting-started/installation/" >&2
+  exit 127
+}
+home=${NIVESH_HOME:-$HOME/.nivesh}
+case $home in /*) ;; *) home=$PWD/$home ;; esac
+case $home in *['&|"\']*)  # these would corrupt the sed rewrite or the YAML below
+  echo "nivesh: NIVESH_HOME ($home) must not contain & | \\ or \"; set NIVESH_HOME to another folder" >&2
+  exit 2 ;;
+esac
+cfg=${NIVESH_CONFIG_DIR:-$home/config}
+case $cfg in /*) ;; *) cfg=$PWD/$cfg ;; esac
+
+if [ ! -f "$cfg/nivesh.yaml" ]; then  # first run: copy the example config, never overwrite
+  umask 077
+  mkdir -p "$cfg/screens"
+  for f in profile.yaml schedule.yaml security_renames.yaml screens/*.yaml; do
+    for src in "$root"/config/$f; do
+      dst=$cfg/${src#"$root"/config/}
+      [ -f "$dst" ] || { cp "$src" "$dst.$$" && mv -f "$dst.$$" "$dst"; }
+    done
+  done
+  # Written last and renamed into place, so a concurrent start never reads a partial copy.
+  tmp=$(mktemp "$cfg/.nivesh.XXXXXX")
+  sed -e "s|^data_dir:.*|data_dir: \"$home/data\"|" \
+    -e 's|^  feeds:.*|  feeds: []|' -e '/example\.invalid/d' \
+    -e 's|^    benchmarks: {} .*# market -> index symbol.*|    benchmarks: {IN: "NIFTY 50"}|' \
+    "$root/config/nivesh.yaml" >"$tmp"
+  mv -f "$tmp" "$cfg/nivesh.yaml"
+fi
+
+export NIVESH_CONFIG_DIR="$cfg"
+export UV_PROJECT_ENVIRONMENT="$home/venv"
+if [ "${1:-}" = mcp-serve ]; then  # -P: never import from the user's current folder
+  exec uv run --quiet --frozen --no-dev --project "$root" python -P -m nivesh_mcp "$2"
+fi
+exec uv run --quiet --frozen --no-dev --project "$root" nivesh "$@"

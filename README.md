@@ -2,6 +2,23 @@
 
 Agentic investment research agent (India + US), read-only. (Repository formerly named bull-pulse.)
 
+## Use it as a Claude Code plugin
+Needs [uv](https://docs.astral.sh/uv/) and macOS or Linux. In Claude Code:
+```
+/plugin marketplace add swapnil-agrim/nivesh
+/plugin install nivesh@nivesh
+```
+Then say "set up Nivesh". After that, ask in plain words: "should I buy Reliance now?", "here is my holdings
+CSV, what should I sell?", "how have past portfolio calls done?". Your config, data and keys stay in `~/.nivesh`
+and your OS keychain. Prices and technical analysis are free. Indian financial statements need a Tapetide plan (free for 7 days after
+signup); the BSE fallback often fails, and without statements there is no India verdict. Verdicts run AI agents
+and use your Claude budget.
+NSE holidays ship up to 2026: India price fetches for 2027 need the year's list added to `nivesh.yaml`.
+
+**Disclaimer.** Nivesh is a research tool, not investment advice, and its authors are not registered
+investment advisers or research analysts. Verdicts can be wrong. Data sources have their own terms and you
+are responsible for following them. It is read-only and places no orders. MIT licensed, no warranty.
+
 ## Architecture
 - `nivesh_core`: typed config and profile, secrets, SQLite and DuckDB stores, migrations.
 - `nivesh_engine`: deterministic analytics: holdings consolidation (`consolidate.py`), trading calendars, corporate-action adjustment, statements and ratios, macro maths, news de-duplication and classification (E4). E6 adds the analysis engines (`dmath.py`, `ta.py`, `levels.py`, `regime.py`, `setups.py`, `fa.py`, `valuation.py`, `redflags.py`, `xray.py`, `risk.py`, `metrics.py`, `screen.py`, `scoring.py`) and E7 adds the committee safety rules (`committee_rules.py`), fed by the read-only loader `nivesh_adapters/analysis_data.py`. E5 adds the mutual-fund engines (`mf_returns.py`, `mf_valuation.py`, `mf_overlap.py`, `mf_cost.py`, `mf_lots.py`, `fund_doctor.py`, `fund_screen.py`).

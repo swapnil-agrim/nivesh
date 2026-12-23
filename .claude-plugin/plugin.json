@@ -1,0 +1,75 @@
+{
+  "name": "nivesh",
+  "version": "0.1.0",
+  "description": "Read-only stock research for India and US: stock verdicts and portfolio review from your own data.",
+  "author": {
+    "name": "Nivesh contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "stocks",
+    "investing",
+    "research",
+    "nse",
+    "bse",
+    "portfolio"
+  ],
+  "mcpServers": {
+    "demo": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/nivesh",
+      "args": [
+        "mcp-serve",
+        "demo"
+      ]
+    },
+    "holdings": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/nivesh",
+      "args": [
+        "mcp-serve",
+        "holdings"
+      ]
+    },
+    "market": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/nivesh",
+      "args": [
+        "mcp-serve",
+        "market"
+      ]
+    },
+    "fundamentals": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/nivesh",
+      "args": [
+        "mcp-serve",
+        "fundamentals"
+      ]
+    },
+    "filings": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/nivesh",
+      "args": [
+        "mcp-serve",
+        "filings"
+      ]
+    },
+    "news": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/nivesh",
+      "args": [
+        "mcp-serve",
+        "news"
+      ]
+    },
+    "macro": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/nivesh",
+      "args": [
+        "mcp-serve",
+        "macro"
+      ]
+    },
+    "engine": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/nivesh",
+      "args": [
+        "mcp-serve",
+        "engine"
+      ]
+    }
+  }
+}
