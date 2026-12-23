@@ -386,6 +386,9 @@ class _Committee:
                 errors.append("review_date must be after as_of")
             if model.verdict in UPWARD and not model.invalidation:
                 errors.append("an upward verdict needs at least one invalidation item")
+            zone = model.entry_zone
+            if zone and zone.low > zone.high:
+                errors.append("entry_zone low is above high")
             return errors
 
         prompt = _pm_prompt(

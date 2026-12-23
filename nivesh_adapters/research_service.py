@@ -99,6 +99,9 @@ class ResearchFacts:
     usd_inr: tuple[Decimal, date] | None
     valuation: tuple[str, ...]
     gaps: tuple[str, ...]
+    valuation_result: dict[str, Any] | None = (
+        None  # typed engine output (multiples, implied growth)
+    )
 
 
 def _number(v: Any) -> Decimal | None:
@@ -148,15 +151,17 @@ def gather_research(
         else:
             gaps.append("no recent USD to INR rate stored")
     lines: list[str] = []
+    result: dict[str, Any] | None = None
     try:
         rep = svc.valuation_report(duck, sql, settings, f"id:{security_id}", day)
-        lines, more = valuation_lines(svc.plain(rep.result))
+        result = svc.plain(rep.result)
+        lines, more = valuation_lines(result)
         gaps += more
     except NiveshError as e:
         gaps.append(f"valuation: {e}")
     return ResearchFacts(
         row, last[0].close if last else None, last[0].date if last else None, fx, tuple(lines),
-        tuple(gaps),
+        tuple(gaps), result,
     )  # fmt: skip
 
 

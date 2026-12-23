@@ -3,6 +3,7 @@ checked research note (ST-10.3). Spends model budget under the same gate as `ide
 
 import asyncio
 import sqlite3
+from contextlib import closing
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
@@ -11,6 +12,7 @@ from typing import Annotated, Any
 import typer
 
 from nivesh_adapters import analysis_service as svc
+from nivesh_adapters.analysis_data import benchmark_for
 from nivesh_adapters.ideas_service import IdeaFacts, gather_facts, ledger_rows
 from nivesh_adapters.report import save_report, to_json, to_markdown
 from nivesh_adapters.report_check import finalize
@@ -45,17 +47,28 @@ def _prepare(
         sid = inputs.securities[0].target.security_id
         facts = gather_research(rd.duck, rd.sql, settings, sid, day)
         at_call = gather_facts(rd.duck, rd.sql, settings, [sid], day)
+        bench = benchmark_for(rd.sql, facts.security, settings.analysis)
     level, why = at_call.benchmark.get(sid, (None, "no benchmark read"))
+    card = inputs.securities[0].card
     call_time: dict[str, Any] = {
         "horizon": LEDGER_HORIZON[horizon],
         "sector": facts.security.sector,
         "industry": facts.security.industry,
-        "close": facts.close,
-        "close_date": facts.close_date,
+        "entry_rule": "next_session_close",  # applied by scoring from #165
+        "close": at_call.last_close.get(sid),
+        "close_date": at_call.closing_date.get(sid),
+        "benchmark_symbol": bench.symbol,
         "benchmark_level": level,
         "benchmark_reason": why,
-        "valuation": list(facts.valuation),
+        "valuation": facts.valuation_result,  # multiples with inputs (EPS), implied growth
         "gaps": list(facts.gaps),
+        # the simple rival the committee has to beat
+        "score_card_only": None
+        if card is None
+        else {"band": card.band, "composite": card.composite},
+        # beta and normal volatility can be rebuilt from stored bars up to close_date
+        "next_results_date": None,
+        "next_results_date_reason": "not read at call time",
     }
     return replace(inputs, horizon=LEDGER_HORIZON[horizon], call_time=call_time), facts, at_call
 
@@ -64,17 +77,15 @@ def _record(
     data_dir: str | Path, verdict: CommitteeVerdict, m: Metered, day: date, at_call: IdeaFacts
 ) -> None:
     """One ledger row per finished run, followed or not (the saved report stays either way)."""
-    rows = ledger_rows(
-        [verdict], run_id=m.run_id, run_dir=m.run_dir, facts=at_call, day=day, preset_of={},
-        reported_ids=frozenset({verdict.security_id}),
-    )  # fmt: skip
-    sql = open_sqlite(Path(data_dir) / "nivesh.sqlite")
     try:
-        record_calls(sql, rows)
-    except sqlite3.Error as e:
+        rows = ledger_rows(
+            [verdict], run_id=m.run_id, run_dir=m.run_dir, facts=at_call, day=day, preset_of={},
+            reported_ids=frozenset({verdict.security_id}),
+        )  # fmt: skip
+        with closing(open_sqlite(Path(data_dir) / "nivesh.sqlite")) as sql:
+            record_calls(sql, rows)
+    except (sqlite3.Error, ValueError, OSError) as e:
         raise NiveshError(f"the report is saved in {m.run_dir} but was not recorded ({e})") from e
-    finally:
-        sql.close()
 
 
 @research_app.command("research")
@@ -132,6 +143,8 @@ def research_cmd(
             except Exception:
                 m.status = "error"
                 raise
+        if not result.results[0].views:  # nobody answered: an outage, not a verdict
+            raise NiveshError(f"no analyst answered, so nothing was recorded; see {m.run_dir}")
         _record(settings.data_dir, result.results[0].verdict, m, inputs.as_of, at_call)
     if note.banner:
         typer.echo(f"warning: {note.banner}; see {m.run_dir}/report.md", err=True)

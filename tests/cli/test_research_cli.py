@@ -279,3 +279,33 @@ def test_scorecard_shows_research_as_its_own_command(
     assert call(env, "research", "AAA").exit_code == 0
     r = call(env, "scorecard")
     assert r.exit_code == 0 and "research" in r.output, r.output
+
+
+def test_a_run_where_no_analyst_answers_is_not_recorded(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bad = reply("not json")
+    install(monkeypatch, fundamental=bad, technical=bad, news=bad, macro=bad)
+    r = call(env, "research", "AAA")
+    assert r.exit_code == 1 and "no analyst answered" in r.output, r.output
+    assert ledger(env) == []
+
+
+def test_a_rejected_ledger_row_is_an_error_message_not_a_traceback(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def inverted(*a: Any, **k: Any) -> Any:
+        raise ValueError("entry zone: low is above high")
+
+    install(monkeypatch)
+    monkeypatch.setattr(cresearch, "record_calls", inverted)
+    r = call(env, "research", "AAA")
+    assert r.exit_code == 1 and "was not recorded" in r.output
+
+
+def test_call_time_facts_are_saved(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(monkeypatch)
+    assert call(env, "research", "AAA").exit_code == 0
+    saved = json.loads((run_path(env[1], 1) / "snapshot.json").read_text())["call_time"]
+    assert saved["benchmark_symbol"] and saved["score_card_only"]["band"]
+    assert saved["entry_rule"] == "next_session_close" and "valuation" in saved

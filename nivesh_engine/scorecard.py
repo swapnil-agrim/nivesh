@@ -115,6 +115,7 @@ class CallKey:
     as_of: date
     verdict: str
     corrects_id: int | None = None
+    horizon: str = ""
 
 
 @dataclass(frozen=True)
@@ -131,7 +132,7 @@ class Dedup:
 
 def dedupe_calls(calls: Sequence[CallKey], primary_horizon_weeks: int) -> Dedup:
     """Fold ledger rows into calls: a row that a later row corrects goes to its correction; rows
-    with the same security, issue day and verdict keep the latest id; then repeats of one
+    with the same security, issue day, verdict and horizon keep the latest id; then repeats of one
     verdict on a security inside `7 * primary_horizon_weeks` days of a kept call fold into it
     (the earliest survives), so daily or weekly reviews do not stack."""
     by_id = {c.id: c for c in calls}
@@ -140,10 +141,10 @@ def dedupe_calls(calls: Sequence[CallKey], primary_horizon_weeks: int) -> Dedup:
     for old, new in corrected.items():
         survivor[old] = new
     live = [c for c in sorted(calls, key=lambda c: c.id) if c.id not in corrected]
-    same: dict[tuple[int, date, str], int] = {}
+    same: dict[tuple[int, date, str, str], int] = {}
     same_day = 0
     for c in live:  # ids ascend, so the last write is the latest id
-        k = (c.security_id, c.as_of, c.verdict)
+        k = (c.security_id, c.as_of, c.verdict, c.horizon)
         if k in same:
             survivor[same[k]] = c.id
             same_day += 1
@@ -152,9 +153,9 @@ def dedupe_calls(calls: Sequence[CallKey], primary_horizon_weeks: int) -> Dedup:
     window = timedelta(days=7 * primary_horizon_weeks)
     kept: list[int] = []
     in_window = 0
-    last_kept: dict[tuple[int, str], CallKey] = {}
+    last_kept: dict[tuple[int, str, str], CallKey] = {}
     for c in sorted(firsts, key=lambda c: (c.as_of, c.id)):
-        pair = (c.security_id, c.verdict)
+        pair = (c.security_id, c.verdict, c.horizon)
         head = last_kept.get(pair)
         if head is not None and c.as_of < head.as_of + window:
             survivor[c.id] = head.id

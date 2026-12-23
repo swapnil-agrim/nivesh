@@ -45,6 +45,9 @@ INSUFFICIENT_DATA.
 Ask before running it, saying it starts several AI agents and costs money or plan usage. Then run it
 in the background, since it can take many minutes. Use `deep` only if they ask for it.
 
+Ask at the same time over what period they mean: a year or more is the default; for 1 to 6 months add
+`--horizon positional`. Ask before the run, since a second run costs again.
+
     nivesh research 'NSE:SYMBOL' quick
 
 ## 4. Answer
@@ -55,8 +58,6 @@ in the background, since it can take many minutes. Use `deep` only if they ask f
   promoter pledge not checked.
 - Keep any `DRAFT - UNVERIFIED NUMBERS` banner and any listed override.
 - Give the path of the saved report. Each run is recorded in the track record, whether or not the user acts on it.
-- Ask over what period they mean. For 1 to 6 months add `--horizon positional`; the default is a year
-  or more.
 - End with: *This is research from your own data, not investment advice. Verify before acting.*
 
 Nivesh is read-only and places no orders. Never offer to trade.
